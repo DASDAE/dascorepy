@@ -15,7 +15,7 @@ uv pip install dascorepy
 ```python
 import dascore as dc
 
-patch = dc.get_example_patch("example_event_1")
+patch = dc.get_example_patch()
 
 denoised = patch.daspy.common_mode_noise_removal()
 velocity = patch.daspy.fk_rescaling()

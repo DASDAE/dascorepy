@@ -41,7 +41,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1")
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> section = patch.daspy.to_section()
         >>> section.data.shape == patch.data.shape
         True
@@ -71,7 +75,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1")
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> denoised = patch.daspy.common_mode_noise_removal()
         >>> denoised.dims == patch.dims
         True
@@ -82,14 +90,18 @@ class DaspyPatchNamespace(PatchNameSpace):
 
         ```{python}
         #| label: fig-common-mode-noise-removal
-        #| fig-cap: "Common-mode noise removal on example_event_1."
+        #| fig-cap: "Common-mode noise removal on a local example patch."
         #| warning: false
 
         import dascore as dc
         import matplotlib.pyplot as plt
         import numpy as np
 
-        patch = dc.get_example_patch("example_event_1").select(distance=(400, 460))
+        patch = dc.get_example_patch().select(
+            distance=(0, 61),
+            time=(0, 256),
+            samples=True,
+        )
         denoised = patch.daspy.common_mode_noise_removal()
 
         fig, axes = plt.subplots(1, 2, figsize=(9, 3), sharex=True, sharey=True)
@@ -158,7 +170,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> good, bad = patch.daspy.channel_checking(use=False)
         >>> kept = patch.daspy.channel_checking(use=True)
         >>> kept.dims == patch.dims
@@ -175,7 +191,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         import matplotlib.pyplot as plt
         import numpy as np
 
-        patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        patch = dc.get_example_patch().select(
+            distance=(0, 31),
+            time=(0, 256),
+            samples=True,
+        )
         good, bad = patch.daspy.channel_checking(use=False)
         distance = patch.get_array("distance")
         energy = np.sum(np.asarray(patch.data) ** 2, axis=patch.get_axis("time"))
@@ -241,7 +261,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         --------
         >>> import dascore as dc
         >>> import numpy as np
-        >>> patch = dc.get_example_patch("example_event_1")
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> geometry = np.array(
         ...     [
         ...         [0, 0],
@@ -341,7 +365,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> out = patch.daspy.curvelet_denoising(
         ...     padding=None,
         ...     scale_count=3,
@@ -354,18 +382,23 @@ class DaspyPatchNamespace(PatchNameSpace):
 
         DASPy's tutorial demonstrates curvelet denoising with an event window
         and a separate reference-noise window. This example follows that
-        pattern with a reproducible noise record added to ``example_event_1``.
+        pattern with a reproducible noise record added to a local example
+        patch.
 
         ```{python}
         #| label: fig-curvelet-denoising
-        #| fig-cap: "Reference-noise curvelet denoising on example_event_1."
+        #| fig-cap: "Reference-noise curvelet denoising on a local example patch."
         #| warning: false
 
         import dascore as dc
         import matplotlib.pyplot as plt
         import numpy as np
 
-        patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        patch = dc.get_example_patch().select(
+            distance=(0, 31),
+            time=(0, 64),
+            samples=True,
+        )
         rng = np.random.default_rng(0)
         noise_scale = 0.25 * np.percentile(np.abs(patch.data), 95)
         noise = rng.normal(0, noise_scale, size=patch.shape)
@@ -497,7 +530,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... )
         >>> retained = patch.daspy.curvelet_windowing(
         ...     velocity_range=(500, 3000),
         ...     direction="both",
@@ -601,7 +638,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... ).update_attrs(data_type="strain")
         >>> out = patch.daspy.fk_rescaling(
         ...     padding=None,
         ...     taper_fraction=0,
@@ -697,7 +738,11 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... ).update_attrs(data_type="strain")
         >>> out = patch.daspy.curvelet_conversion(
         ...     padding=None,
         ...     scale_count=3,
@@ -794,14 +839,18 @@ class DaspyPatchNamespace(PatchNameSpace):
         Examples
         --------
         >>> import dascore as dc
-        >>> patch = dc.get_example_patch("example_event_1").select(distance=(400, 430))
+        >>> patch = dc.get_example_patch().select(
+        ...     distance=(0, 31),
+        ...     time=(0, 64),
+        ...     samples=True,
+        ... ).update_attrs(data_type="strain")
         >>> out = patch.daspy.slant_stacking(
         ...     window_channels=2,
         ...     frequency_range=(0.5, 5),
         ... )
         >>> out.dims == patch.dims
         True
-        >>> selected = patch.daspy.slant_stacking(distance_range=(405, 420))
+        >>> selected = patch.daspy.slant_stacking(distance_range=(5, 20))
         >>> selected.shape[patch.get_axis("distance")] <= patch.shape[0]
         True
         """
