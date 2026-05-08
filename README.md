@@ -1,11 +1,8 @@
 # dascorepy
 
-A DASCore patch bridge to DASPy.
+A DASCore bridge to DASPy.
 
-`dascorepy` exposes selected DASPy functionality on DASCore patches through
-the `patch.daspy` namespace. It focuses on DASPy operations that DASCore does
-not already provide, while preserving DASCore semantics: methods return new
-patches and do not mutate their inputs.
+`dascorepy` exposes selected DASPy functionality on DASCore patches through the `patch.daspy` namespace. It focuses on DASPy operations that DASCore does not already provide, while preserving DASCore semantics.
 
 ## Installation
 
@@ -40,17 +37,11 @@ velocity = patch.daspy.fk_rescaling()
 
 ## DASPy Reference
 
-This package wraps algorithms from DASPy. If you use this package in research,
-please cite DASPy:
+This package wraps algorithms from DASPy. If you use this package in research, please cite DASPy:
 
 ```
-Hu, M., & Li, Z. (2024). DASPy: A Python Toolbox for DAS Seismology.
-Seismological Research Letters, 95(5), 3055-3066.
+Hu, M., & Li, Z. (2024). DASPy: A Python toolbox for DAS seismology. Seismological Research Letters, 95(5), 3055-3066.
 doi: 10.1785/0220240124
 ```
 
-Publication page:
-https://hmz-03.github.io/publications/2024-07-26-DASPy
-
-See the DASPy tutorial documentation for algorithm background and examples:
-https://daspy-tutorial.readthedocs.io/en/latest/
+See also the DASPy [Publication page](https://hmz-03.github.io/publications/2024-07-26-DASPy) and [DASPy tutorial](https://daspy-tutorial.readthedocs.io/en/latest/).
