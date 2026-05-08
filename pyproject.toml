@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project]
+name = "dascorepy"
+version = "0.1.0"
+description = "A DASCore patch bridge to DASPy."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+dependencies = [
+  "dascore>=0.1.15",
+  "daspy-toolbox>=1.2.3",
+  "unidas>=0.1.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest",
+  "pytest-cov",
+  "ruff",
+  "ty",
+]
+docs = [
+  "great-docs",
+  "matplotlib",
+]
+
+
+[project.entry-points."dascore.patch_namespace"]
+daspy = "dascorepy.patch_namespace:DaspyPatchNamespace"
+
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["great-docs"]
+
+[tool.ty.src]
+exclude = ["great-docs/"]
+
+[tool.uv.sources]
+unidas = { path = "../unidas", editable = true }

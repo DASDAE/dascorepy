@@ -1,0 +1,93 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+        python-version:
+          - "3.12"
+          - "3.13"
+          - "3.14"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v8
+
+      - name: Set up Python
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install package
+        run: uv sync --extra test --no-sources --python ${{ matrix.python-version }}
+
+      - name: Run Ruff
+        run: uv run --no-sources ruff check
+
+      - name: Run ty
+        run: uv run --no-sources ty check
+
+      - name: Run tests
+        run: uv run --no-sources pytest --doctest-modules src tests --cov=dascorepy --cov-report=term-missing --cov-fail-under=100
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v8
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install package
+        run: uv sync --extra docs --no-sources --python 3.12
+
+      - name: Build docs
+        run: uv run --no-sources great-docs build
+
+      - name: Lint docs
+        run: uv run --no-sources great-docs lint
+
+      - name: Check docs links
+        run: uv run --no-sources great-docs check-links
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: great-docs/_site
+
+  deploy-docs:
+    name: deploy docs
+    needs:
+      - test
+      - docs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
