@@ -5,8 +5,8 @@ from typing import cast
 import dascore as dc
 import numpy as np
 import pytest
-from daspy import Section
 from dascore.exceptions import PatchCoordinateError
+from daspy import Section
 from numpy.typing import NDArray
 
 from dascorepy._conversion import (
@@ -194,6 +194,43 @@ def test_to_dascore_patch_restores_original_dim_order() -> None:
 
     assert out.dims == patch.dims
     assert out.shape == patch.shape
+
+
+class _SubPatch(dc.Patch):
+    """A subclass, as a package building on DASCore would make one."""
+
+
+def _sub_patch() -> _SubPatch:
+    """Create the common-mode patch as a dascore.Patch subclass."""
+    patch = _common_mode_patch()
+    return _SubPatch(
+        data=patch.data, coords=patch.coords, dims=patch.dims, attrs=patch.attrs
+    )
+
+
+def test_to_dascore_patch_keeps_original_class() -> None:
+    plain = _common_mode_patch()
+    section = plain.daspy.to_section()
+    section.common_mode_noise_removal()
+
+    out = to_dascore_patch(section, _sub_patch())
+
+    assert type(out) is _SubPatch
+    assert to_dascore_patch(section, plain).equals(out, only_required_attrs=False)
+
+
+def test_round_trip_keeps_original_class() -> None:
+    patch = _sub_patch()
+    try:
+        patch.daspy.to_section()
+    except ValueError as error:
+        if "No conversion path" not in str(error):
+            raise
+        pytest.skip("The installed unidas does not convert Patch subclasses.")
+
+    out = patch.daspy.common_mode_noise_removal()
+
+    assert type(out) is _SubPatch
 
 
 def test_merge_attrs_ignores_empty_collections() -> None:
