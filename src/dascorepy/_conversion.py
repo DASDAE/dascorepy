@@ -41,6 +41,11 @@ def to_daspy_section(patch: PatchType) -> Any:
 def to_dascore_patch(section: Any, original_patch: PatchType) -> PatchType:
     """Convert a DASPy Section to a DASCore Patch with original dim order."""
     patch = _convert(section, "dascore.Patch")
+    # UniDAS returns a plain dascore.Patch; rebuild it as the input's subclass.
+    if not isinstance(patch, type(original_patch)):
+        patch = original_patch.update(
+            data=patch.data, coords=patch.coords, attrs=patch.attrs
+        )
     if patch.dims != original_patch.dims:
         patch = patch.transpose(*original_patch.dims)
     attrs = _merge_attrs(original_patch.attrs.model_dump(), patch.attrs.model_dump())
